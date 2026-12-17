@@ -1,0 +1,18 @@
+{
+  "github": "",
+  "pastaPrints": "img/prints",
+  "video": "",
+  "prints": [
+    { "imagem": "img/prints/01-Menu-do-WALK.jpg", "legenda": "Menu do WALK" },
+    { "imagem": "img/prints/02-Editor-de-Outfits.jpg", "legenda": "Editor de Outfits" },
+    { "imagem": "img/prints/03-Estilo-Fofo.jpg", "legenda": "Estilo Fofo" },
+    { "imagem": "img/prints/04-Emotes.jpg", "legenda": "Emotes" },
+    { "imagem": "img/prints/05-Asas-Void-Galaxy.jpg", "legenda": "Asas Void Galaxy" },
+    { "imagem": "img/prints/06-Capa-Heroica.jpg", "legenda": "Capa Heroica" },
+    { "imagem": "img/prints/07-Rastro-de-estrelas.jpg", "legenda": "Rastro de estrelas" },
+    { "imagem": "img/prints/08-Ambiente-Jardim.jpg", "legenda": "Ambiente Jardim" },
+    { "imagem": "img/prints/09-HUDs-de-PvP.jpg", "legenda": "HUDs de PvP" },
+    { "imagem": "img/prints/10-Minimapa-e-waypoints.jpg", "legenda": "Minimapa e waypoints" },
+    { "imagem": "img/prints/11-Aba-Configs.jpg", "legenda": "Aba Configs" }
+  ]
+}

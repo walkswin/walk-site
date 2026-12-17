@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WALK CLIENT</title>
+<meta name="description" content="WALK CLIENT: client de Minecraft com HUD, visual, outfits e emotes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#0a0a0a;--card:#111111;--hover:#1a1a1a;--sel:#202020;--line:#1c1c1c;--ink:#f2f2f2;--soft:#a3a3a3;--dim:#777777;--white:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:700}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{padding:96px 0}
+.head{text-align:center;margin-bottom:44px}
+.head h2{font-size:clamp(36px,5.5vw,60px);letter-spacing:-.02em}
+.head h2 span{color:var(--soft)}
+.head p{color:var(--soft);margin:14px auto 0;max-width:560px}
+.bar{display:block;width:64px;height:4px;border-radius:4px;background:var(--ink);margin:18px auto 0}
+
+/* barra de cima */
+.top{position:fixed;inset:0 0 auto;z-index:30;transition:background .2s,border-color .2s;border-bottom:1px solid transparent}
+.top.solid{background:rgba(5,5,5,.86);backdrop-filter:blur(12px);border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;height:68px;gap:20px;max-width:1280px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:.34em}
+.logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--white);color:#000;letter-spacing:0;font-size:17px}
+.links{display:flex;gap:30px;margin:0 auto;list-style:none;padding:0}
+.links a{text-decoration:none;font-weight:500;font-size:15px;color:var(--soft);padding:22px 0;position:relative}
+.links a:hover,.links a.on{color:var(--white)}
+.links a.on:after{content:"";position:absolute;left:0;right:0;bottom:14px;height:2px;border-radius:2px;background:var(--white)}
+.side{display:flex;gap:18px;font-size:14px}
+.side a{text-decoration:none;color:var(--soft)}
+.side a:hover{color:var(--white)}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.burger i{display:block;width:18px;height:2px;background:var(--ink);margin:4px auto;border-radius:2px}
+
+/* topo */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:0}
+.hero .bg{position:absolute;inset:0;overflow:hidden}
+.hero .bg img{position:absolute;left:50%;top:50%;width:min(1500px,150vw);transform:translate(-50%,-46%) perspective(1400px) rotateX(24deg) rotateZ(-10deg) scale(1.25);filter:blur(5px) brightness(.42) saturate(.6);border-radius:18px}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.35) 40%,var(--bg))}
+.hero .in{position:relative;z-index:1;padding:0 20px}
+.hero h1{font-size:clamp(48px,9vw,104px);letter-spacing:-.03em}
+.hero h1 span{color:var(--soft);font-weight:500}
+.hero p{font-size:clamp(17px,2vw,21px);color:#d6d6d6;margin:18px 0 34px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:var(--hover);transform:translateY(-1px)}
+.btn.main{background:var(--white);color:#000;border-color:var(--white)}
+.btn.main:hover{background:#e6e6e6}
+.btn.full{width:100%}
+.chev{position:absolute;left:50%;bottom:26px;z-index:1;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:var(--soft);animation:bob 2s ease-in-out infinite}
+.chev svg{width:26px;height:26px}
+@keyframes bob{50%{transform:translateY(7px)}}
+
+/* módulos */
+#modulos{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.panel{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:34px 70px 26px}
+.cathead{text-align:center;margin-bottom:24px}
+.cathead h3{font-size:clamp(28px,3.4vw,40px);display:inline-flex;align-items:center;gap:14px}
+.cathead h3 i{font-style:normal;font-weight:400;font-size:.8em;color:var(--soft)}
+.cathead p{color:var(--dim);margin:8px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:430px;overflow-y:auto;padding-right:6px;align-content:start;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:background .15s,border-color .15s}
+.mod:hover{background:var(--hover);border-color:#2a2a2a}
+.mod h4{margin:0 0 4px;font-size:15px}
+.mod p{margin:0;color:var(--soft);font-size:13.5px;line-height:1.5}
+.mod em{display:block;font-style:normal;color:var(--dim);font-size:12.5px;margin-bottom:3px}
+.mod details{margin-top:8px}
+.mod summary{cursor:pointer;color:var(--dim);font-size:13px;list-style:none;min-height:28px;display:flex;align-items:center}
+.mod summary::-webkit-details-marker{display:none}
+.mod summary:hover{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}
+.chips span{font-size:12.5px;padding:2px 8px;border-radius:7px;background:var(--sel);color:#d6d6d6}
+.arrow{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.arrow:hover{background:var(--white);color:#000}
+.arrow svg{width:20px;height:20px}
+.arrow.l{left:12px}.arrow.r{right:12px}
+.pos{text-align:center;color:var(--dim);font-size:14px;margin-top:18px}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:28px}
+.cats button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--soft);font-weight:500;font-size:14px;cursor:pointer}
+.cats button i{font-style:normal;opacity:.8}
+.cats button:hover{color:var(--white);background:var(--hover)}
+.cats button[aria-pressed=true]{color:var(--white);border-color:var(--white);background:var(--hover)}
+.find{display:flex;justify-content:center;margin-top:18px}
+.find input{width:min(360px,100%);min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "DM Sans",sans-serif}
+
+/* prints */
+.video{aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:24px;background:#000}
+.video iframe{width:100%;height:100%;border:0;display:block}
+.viewer{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;border:1px solid var(--line);background:#000;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides figure{flex:0 0 100%;margin:0;scroll-snap-align:start;aspect-ratio:16/9}
+.slides img{width:100%;height:100%;object-fit:cover;display:block}
+.viewer .arrow.l{left:-23px}.viewer .arrow.r{right:-23px}
+.cap{display:flex;justify-content:space-between;gap:16px;color:var(--soft);margin-top:14px;font-size:15px}
+.cap b{color:var(--ink);font-weight:500}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.thumbs button{flex:0 0 150px;aspect-ratio:16/9;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#000;cursor:pointer;opacity:.55;transition:opacity .15s}
+.thumbs button:hover{opacity:.85}
+.thumbs button[aria-current=true]{opacity:1;border-color:var(--white)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* baixar */
+#baixar{border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+.btn.off{opacity:.45;pointer-events:none}
+.box{max-width:460px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:34px 30px;text-align:center}
+.box h3{font-size:28px}
+.box .sub{color:var(--soft);margin:6px 0 20px}
+.price{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.box .meta{color:var(--dim);font-size:14px;margin:10px 0 22px}
+.file{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-weight:700;overflow-wrap:anywhere}
+.file small{display:block;font-weight:400;color:var(--dim);font-size:13px;margin-top:2px}
+.stack{display:grid;gap:10px}
+.box .note{color:var(--dim);font-size:13.5px;margin:18px 0 0}
+
+/* rodapé */
+footer{border-top:1px solid var(--line);background:var(--panel);padding:56px 0 30px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:40px}
+.cols p{color:var(--soft);font-size:14.5px;margin:14px 0 0;max-width:320px}
+.cols h4{margin:0 0 12px;font-size:15px}
+.cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cols ul a{text-decoration:none;color:var(--soft);font-size:14.5px}
+.cols ul a:hover{color:var(--white)}
+.legal{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;text-align:center;color:var(--dim);font-size:13px}
+.legal p{margin:4px 0}
+
+@media(max-width:980px){.links,.side{display:none}.burger{display:block}.top.open{background:rgba(5,5,5,.97)}.top.open .links{display:grid;position:absolute;top:68px;left:0;right:0;background:rgba(5,5,5,.97);border-bottom:1px solid var(--line);padding:6px 20px 14px;gap:0}.top.open .links a{display:block;padding:12px 0}.top.open .links a.on:after{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:28px 18px 76px}.arrow.l,.arrow.r{top:auto;bottom:16px;margin:0}.arrow.l{left:calc(50% - 56px)}.arrow.r{right:calc(50% - 56px)}.pos{margin-top:12px}.viewer .arrow.l{left:8px;bottom:auto;top:50%;margin-top:-23px}.viewer .arrow.r{right:8px;bottom:auto;top:50%;margin-top:-23px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){section{padding:72px 0}.grid{grid-template-columns:minmax(0,1fr);max-height:520px}.thumbs button{flex-basis:118px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="top" id="top"><div class="wrap">
+<a class="logo" href="#inicio"><b>W</b>WALK</a>
+<ul class="links" id="links">
+<li><a href="#inicio">Início</a></li>
+<li><a href="#modulos">Módulos</a></li>
+<li><a href="#prints">Prints</a></li>
+<li><a href="#baixar">Baixar</a></li>
+</ul>
+<div class="side" id="side"></div>
+<button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</div></nav>
+
+<header class="hero" id="inicio">
+<div class="bg"><img id="capa" src="img/capa.jpg" alt="" width="854" height="480"></div>
+<div class="in">
+<h1>WALK <span>CLIENT</span></h1>
+<p>Minecraft client</p>
+<div class="cta"><a class="btn main" href="#baixar">Baixar agora</a><a class="btn" href="#modulos">Saiba mais</a></div>
+</div>
+<a class="chev" href="#modulos" aria-label="Ir para os módulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
+</header>
+
+<section id="modulos"><div class="wrap">
+<div class="head"><h2>Módulos do <span>WALK</span></h2><i class="bar"></i></div>
+<div class="panel">
+<div class="cathead"><h3 id="catName">Carregando…</h3><p id="catInfo"></p></div>
+<div class="grid" id="grid"></div>
+<div class="pos" id="pos"></div>
+<button class="arrow l" id="prev" aria-label="Categoria anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="arrow r" id="next" aria-label="Próxima categoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<div class="cats" id="cats"></div>
+<div class="find"><input type="search" id="q" placeholder="Procurar módulo" aria-label="Procurar módulo"></div>
+</div></section>
+
+<section id="prints"><div class="wrap">
+<div class="head"><h2>Prints</h2><i class="bar"></i></div>
+<div id="video"></div>
+<div class="viewer">
+<div class="slides" id="slides" tabindex="0" aria-label="Prints do client"></div>
+<button class="arrow l" id="sp" aria-label="Print anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="arrow r" id="sn" aria-label="Próxima print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<div class="cap"><b id="capTxt"></b><span id="capNum"></span></div>
+<div class="thumbs" id="thumbs"></div>
+</div></section>
+
+<section id="baixar"><div class="wrap">
+<div class="head"><h2>Baixar o <span>WALK</span></h2><i class="bar"></i><p>De graça. Só jogar na pasta mods.</p></div>
+<div class="box">
+<h3>WALK CLIENT</h3>
+<p class="sub">Para Fabric</p>
+<div class="price">Grátis</div>
+<p class="meta">Sem conta, sem cadastro</p>
+<span class="file" id="file">walk-client-xx-xx.jar<small id="fileMeta">xx-xx é a versão</small></span>
+<div class="stack">
+<a class="btn main full off" id="dl" aria-disabled="true">Em breve</a>
+<a class="btn full" id="old" hidden>Versões anteriores</a>
+<a class="btn full" href="https://modrinth.com/mod/fabric-api">Fabric API</a>
+</div>
+<p class="note">Coloca o jar e o Fabric API na pasta mods, abre o jogo e aperta Shift direito pra abrir o menu.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<div class="cols">
+<div><a class="logo" href="#inicio"><b>W</b>WALK</a><p>Client de Fabric pro Minecraft, focado em HUD, visual e cosméticos.</p></div>
+<div><h4>Links</h4><ul><li><a href="#modulos">Módulos</a></li><li><a href="#prints">Prints</a></li><li><a href="#baixar">Baixar</a></li></ul></div>
+<div id="proj"><h4>Projeto</h4><ul><li><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></li></ul></div>
+</div>
+<div class="legal"><p>© <span id="ano">2026</span> WALK CLIENT</p><p>Minecraft é marca da Mojang. O WALK não é afiliado à Mojang nem à Microsoft.</p></div>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('ano').textContent=new Date().getFullYear();
+
+/* barra de cima: fica sólida ao rolar, menu no celular, link da seção atual */
+const nav=$('top');
+const solid=()=>nav.classList.toggle('solid',scrollY>40);
+addEventListener('scroll',solid,{passive:true});solid();
+$('burger').onclick=()=>{const o=nav.classList.toggle('open');$('burger').setAttribute('aria-expanded',o)};
+$('links').onclick=e=>{if(e.target.closest('a')){nav.classList.remove('open');$('burger').setAttribute('aria-expanded',false)}};
+const navObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('header.hero,section').forEach(s=>navObs.observe(s));
+
+/* ---------- módulos (modules.json, gerado do client) ---------- */
+let cats=[],cur=0;
+const card=m=>{const s=[].concat(m.s||[]);return `<div class="mod">${m.c?`<em>${esc(m.c)}</em>`:''}<h4>${esc(m.n)}</h4><p>${esc(m.d)}</p>${s.length?`<details><summary>${s.length} ${s.length==1?'opção':'opções'}</summary><div class="chips">${s.map(x=>`<span>${esc(x)}</span>`).join('')}</div></details>`:''}</div>`};
+const icon=c=>c.icon?`<i>${esc(c.icon)}︎</i>`:'';
+function showMods(){
+  const s=$('q').value.trim().toLowerCase();
+  if(!cats.length)return;
+  if(s){
+    const list=cats.flatMap(c=>c.mods.filter(m=>(m.n+' '+m.d+' '+[].concat(m.s||[]).join(' ')).toLowerCase().includes(s)).map(m=>({...m,c:c.name})));
+    $('catName').textContent='Busca';
+    $('catInfo').textContent=list.length+(list.length==1?' módulo encontrado':' módulos encontrados');
+    $('grid').innerHTML=list.length?list.map(card).join(''):'<p class="pos">Nada com esse nome.</p>';
+    $('pos').textContent='';
+  }else{
+    const c=cats[cur];
+    $('catName').innerHTML=icon(c)+esc(c.name);
+    $('catInfo').textContent=c.mods.length+(c.mods.length==1?' módulo':' módulos')+' nesta categoria · '+c.desc;
+    $('grid').innerHTML=c.mods.map(card).join('');
+    $('pos').textContent='Categoria '+(cur+1)+' de '+cats.length;
+  }
+  $('grid').scrollTop=0;
+  $('cats').innerHTML=cats.map((c,i)=>`<button aria-pressed="${!s&&i==cur}" data-i="${i}">${icon(c)}${esc(c.name)}</button>`).join('');
+}
+const go=i=>{cur=(i+cats.length)%cats.length;$('q').value='';showMods()};
+$('prev').onclick=()=>go(cur-1);
+$('next').onclick=()=>go(cur+1);
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('q').oninput=showMods;
+fetch('modules.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{cats=d;showMods()}).catch(()=>{$('catName').textContent=location.protocol=='file:'?'Os módulos aparecem quando o site tá no GitHub':'Não deu pra carregar a lista de módulos'});
+
+/* ---------- configuração e GitHub ---------- */
+const cfg={github:'',pastaPrints:'img/prints',video:'',prints:[]};
+function repo(){
+  if(cfg.github)return cfg.github.replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'');
+  const h=location.hostname;
+  if(!h.endsWith('.github.io'))return '';
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0]+'/'+(seg&&!seg.includes('.')?seg:h);
+}
+async function gh(path){
+  const k='walk:'+path;
+  try{const c=JSON.parse(sessionStorage.getItem(k));if(c&&Date.now()-c.t<600000)return c.d}catch(e){}
+  const r=await fetch('https://api.github.com/repos/'+path,{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  const d=await r.json();
+  try{sessionStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}
+  return d;
+}
+
+/* ---------- prints: a pasta img/prints do repositório; sem GitHub, a lista do site.json ---------- */
+let shots=[],at=0;
+const legenda=n=>{let s=n.replace(/\.[^.]+$/,'').replace(/^\s*\d+\s*[-_.)]*\s*/,'');if(!/\s/.test(s))s=s.replace(/[-_]+/g,' ');return s.trim()||n};
+function drawShots(){
+  $('slides').innerHTML=shots.length?shots.map((p,i)=>`<figure><img src="${esc(p.imagem)}" alt="${esc(p.legenda)}" width="854" height="480"${i?' loading="lazy"':''}></figure>`).join(''):'<figure></figure>';
+  $('thumbs').innerHTML=shots.map((p,i)=>`<button data-i="${i}" aria-label="${esc(p.legenda)}"><img src="${esc(p.imagem)}" alt="" loading="lazy"></button>`).join('');
+  // imagem apagada ou com nome errado: some da galeria em vez de aparecer quebrada
+  $('slides').querySelectorAll('img').forEach((img,i)=>{const p=shots[i];img.onerror=()=>{if(shots.includes(p)){shots=shots.filter(x=>x!==p);drawShots()}}});
+  at=0;mark();
+}
+function mark(){
+  const p=shots[at];
+  $('capTxt').textContent=p?p.legenda:'';
+  $('capNum').textContent=shots.length?(at+1)+' / '+shots.length:'';
+  $('thumbs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i==at));
+}
+const slideTo=i=>{if(!shots.length)return;at=(i+shots.length)%shots.length;$('slides').scrollTo({left:at*$('slides').clientWidth,behavior:'smooth'});mark();$('thumbs').children[at]?.scrollIntoView({block:'nearest',inline:'nearest'})};
+$('sp').onclick=()=>slideTo(at-1);
+$('sn').onclick=()=>slideTo(at+1);
+$('thumbs').onclick=e=>{const b=e.target.closest('button');if(b)slideTo(+b.dataset.i)};
+$('slides').onkeydown=e=>{if(e.key=='ArrowLeft')slideTo(at-1);if(e.key=='ArrowRight')slideTo(at+1)};
+let st;$('slides').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round($('slides').scrollLeft/$('slides').clientWidth);if(i!=at){at=i;mark()}},80)},{passive:true});
+
+function video(url){
+  const m=String(url||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if(m)$('video').innerHTML=`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Vídeo do WALK CLIENT" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+}
+
+/* ---------- download: a release mais nova do GitHub ---------- */
+const fmtDate=s=>{const [y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+y};
+const mb=n=>(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB';
+function dlOn(on,href){
+  const b=$('dl');
+  b.classList.toggle('off',!on);
+  b.textContent=on?'Baixar':'Em breve';
+  if(on){b.href=href;b.removeAttribute('aria-disabled')}else{b.removeAttribute('href');b.setAttribute('aria-disabled','true')}
+}
+
+async function fromGitHub(r){
+  $('side').innerHTML=`<a href="https://github.com/${esc(r)}">GitHub</a>`;
+  $('proj').querySelector('ul').insertAdjacentHTML('afterbegin',`<li><a href="https://github.com/${esc(r)}">GitHub</a></li>`);
+  $('old').href='https://github.com/'+r+'/releases';
+  dlOn(true,'https://github.com/'+r+'/releases/latest');
+  try{
+    const rel=(await gh(r+'/releases?per_page=12')).filter(x=>!x.draft);
+    if(rel.length){
+      const last=rel.find(x=>!x.prerelease)||rel[0];
+      const a=last.assets.find(x=>/\.jar$/i.test(x.name)&&!/-(sources|dev|javadoc)\.jar$/i.test(x.name))||last.assets[0];
+      if(a){
+        dlOn(true,a.browser_download_url);
+        $('file').innerHTML=esc(a.name)+`<small>${mb(a.size)} · ${fmtDate(last.published_at)}</small>`;
+      }
+      $('old').hidden=rel.length<2;
+    }else dlOn(false); // ainda sem release: o botão fica "Em breve" em vez de abrir uma página vazia
+  }catch(e){}
+  try{
+    const files=(await gh(r+'/contents/'+cfg.pastaPrints.split('/').map(encodeURIComponent).join('/'))).filter(f=>f.type=='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name));
+    if(files.length){
+      files.sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true}));
+      shots=files.map(f=>({imagem:f.download_url,legenda:legenda(f.name)}));
+      drawShots();
+    }
+  }catch(e){}
+}
+
+fetch('site.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>Object.assign(cfg,c)).catch(()=>{}).then(()=>{
+  shots=[].concat(cfg.prints||[]).map(p=>typeof p=='string'?{imagem:p,legenda:legenda(p.split('/').pop())}:p);
+  drawShots();
+  video(cfg.video);
+  const r=repo();
+  if(r)fromGitHub(r);
+});
+
+}
+</script>
+</body>
+</html>
