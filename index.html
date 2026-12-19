@@ -144,7 +144,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:56px 0 3
 <li><a href="#prints">Prints</a></li>
 <li><a href="#baixar">Baixar</a></li>
 </ul>
-<div class="side" id="side"></div>
+<div class="side" id="side"><a href="https://discord.gg/7Jf2qPYUF" target="_blank" rel="noopener">Discord</a></div>
 <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
 </div></nav>
 
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:56px 0 3
 <div class="in">
 <h1>WALK <span>CLIENT</span></h1>
 <p>Minecraft client</p>
-<div class="cta"><a class="btn main" href="#baixar">Baixar agora</a><a class="btn" href="#modulos">Saiba mais</a></div>
+<div class="cta"><a class="btn main" href="#baixar">Baixar agora</a><a class="btn" href="#modulos">Saiba mais</a><a class="btn" href="https://discord.gg/7Jf2qPYUF" target="_blank" rel="noopener">Discord</a></div>
 <p class="live" id="live" hidden><i></i><span></span></p>
 </div>
 <a class="chev" href="#modulos" aria-label="Ir para os módulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
@@ -205,7 +205,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:56px 0 3
 <div class="cols">
 <div><a class="logo" href="#inicio"><img src="img/logo-256.png" alt="">WALK CLIENT</a><p>Client de Fabric pro Minecraft, focado em HUD, visual e cosméticos.</p></div>
 <div><h4>Links</h4><ul><li><a href="#modulos">Módulos</a></li><li><a href="#prints">Prints</a></li><li><a href="#baixar">Baixar</a></li></ul></div>
-<div id="proj"><h4>Projeto</h4><ul><li><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></li></ul></div>
+<div id="proj"><h4>Projeto</h4><ul><li><a href="https://discord.gg/7Jf2qPYUF" target="_blank" rel="noopener">Discord</a></li><li><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></li></ul></div>
 </div>
 <div class="legal"><p>© <span id="ano">2026</span> WALK CLIENT</p><p>Minecraft é marca da Mojang. O WALK não é afiliado à Mojang nem à Microsoft.</p></div>
 </div></footer>
@@ -307,7 +307,7 @@ function dlOn(on,href){
 }
 
 async function fromGitHub(r){
-  $('side').innerHTML=`<a href="https://github.com/${esc(r)}">GitHub</a>`;
+  $('side').insertAdjacentHTML('beforeend',`<a href="https://github.com/${esc(r)}">GitHub</a>`);
   $('proj').querySelector('ul').insertAdjacentHTML('afterbegin',`<li><a href="https://github.com/${esc(r)}">GitHub</a></li>`);
   $('old').href='https://github.com/'+r+'/releases';
   dlOn(true,'https://github.com/'+r+'/releases/latest');
