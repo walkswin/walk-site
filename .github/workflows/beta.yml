@@ -1,0 +1,34 @@
+name: beta
+on:
+  schedule:
+    - cron: '23 20 19 12 *'
+    - cron: '41 21 19 12 *'
+    - cron: '19 22 19 12 *'
+    - cron: '5 23 19 12 *'
+    - cron: '35 23 19 12 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v1.2.1
+      SHA: 25d1dfe643c7e6fe32fb859b9a0771ff2617357b000ede7148c33e90d42a42b8
+    steps:
+      - name: conferir
+        run: |
+          gh release view "$TAG" --json isDraft,name
+          gh release download "$TAG" -p walk-client-beta.jar
+          echo "$SHA  walk-client-beta.jar" | sha256sum -c
+      - name: publicar
+        if: github.event_name == 'schedule'
+        run: |
+          [ "$(date -u +%F)" = "2026-12-19" ] || exit 0
+          wait=$(( $(date -u -d '2026-12-19 23:00:00' +%s) - $(date -u +%s) ))
+          [ "$wait" -le 0 ] || sleep "$wait"
+          [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ] || exit 0
+          gh release edit "$TAG" --draft=false --prerelease=false --latest
