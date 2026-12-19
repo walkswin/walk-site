@@ -4,7 +4,6 @@
   "video": "",
   "servidor": "https://walk.walkclient.workers.dev",
   "prints": [
-    { "imagem": "img/prints/01-Outfit-no-jogo.webp", "legenda": "Outfit no jogo" },
     { "imagem": "img/prints/02-Menu-do-WALK.jpg", "legenda": "Menu do WALK" },
     { "imagem": "img/prints/03-Editor-de-Outfits.jpg", "legenda": "Editor de Outfits" },
     { "imagem": "img/prints/04-Roda-de-emotes.jpg", "legenda": "Roda de emotes" },
